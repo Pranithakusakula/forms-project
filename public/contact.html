@@ -1,0 +1,25 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Contact</title>
+<style>body{font-family:Arial;max-width:600px;margin:30px auto;padding:20px}input,textarea{width:100%;padding:10px;margin:8px 0}button{padding:12px;background:#007bff;color:#fff;border:none;cursor:pointer}</style></head>
+<body><h2>Contact Us</h2>
+<form id="contactForm">
+<input name="fullName" placeholder="Full Name *" required>
+<input name="email" type="email" placeholder="Email *" required>
+<input name="phone" placeholder="Phone *" required>
+<input name="subject" placeholder="Subject *" required>
+<textarea name="message" placeholder="Message *" required></textarea>
+<input name="website" style="display:none">
+<button>Send</button><p id="formStatus"></p>
+</form>
+<script>
+const form=document.getElementById('contactForm'),s=document.getElementById('formStatus');
+form.addEventListener('submit',async e=>{
+ e.preventDefault();s.textContent="Sending...";
+ const data=Object.fromEntries(new FormData(form).entries());
+ try{
+  const r=await fetch('http://localhost:5000/api/forms/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+  const txt=await r.text(); let j; try{ j=JSON.parse(txt); }catch{ s.textContent=txt; return; }
+  let msg=j.message; if(typeof msg==='object') msg=msg.message||JSON.stringify(msg);
+  s.textContent=msg||JSON.stringify(j); if(j.success) form.reset();
+ }catch{ s.textContent="Could not connect to server."; }
+});
+</script></body></html>
