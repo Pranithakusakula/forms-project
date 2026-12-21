@@ -47,8 +47,8 @@ function makeHandler(formType, formName) {
       await sendEmail(formName, cleanData);
       return res.json({ ok: true, message: "Sent successfully" });
     } catch (err) {
-      console.error(err);
-      return res.status(500).json({ ok: false, error: "Failed to send email" });
+  console.error("Form error:", err.message);
+  return res.status(500).json({ ok: false, error: "Something went wrong. Please try again later." });
     }
   };
 }
