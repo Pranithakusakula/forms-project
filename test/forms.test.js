@@ -1,32 +1,32 @@
 import { test } from "node:test";
 import assert from "node:assert";
-import { validate } from "../src/utils/validate.js";
+import { businessSchema, contactSchema, quoteSchema } from "../src/schemas/forms.js";
 
+test("accepts valid business", () => {
+  const r = businessSchema.safeParse({ fullName: "Pranitha", email: "test@gmail.com", phone: "9876543210", enquiryType: "Product", message: "hi hello" });
+  assert.equal(r.success, true);
+});
 test("rejects empty fullName", () => {
-  const err = validate("business", { fullName: "", email: "a@a.com", phone: "9876543210", message: "hi" });
-  assert.ok(err);
+  const r = businessSchema.safeParse({ fullName: "", email: "a@a.com", phone: "9876543210", enquiryType: "Product", message: "hi" });
+  assert.equal(r.success, false);
 });
 test("rejects bad email", () => {
-  const err = validate("business", { fullName: "Pranitha", email: "abc", phone: "9876543210", message: "hi" });
-  assert.ok(err);
-});
-test("accepts valid business data", () => {
-  const err = validate("business", { fullName: "Pranitha", email: "test@gmail.com", phone: "9876543210", message: "hi", enquiryType: "Product" });
-  assert.equal(err, null);
+  const r = businessSchema.safeParse({ fullName: "Pranitha", email: "abc", phone: "9876543210", enquiryType: "Product", message: "hi" });
+  assert.equal(r.success, false);
 });
 test("rejects bad phone", () => {
-  const err = validate("contact", { fullName: "Pranitha", email: "test@gmail.com", phone: "123", subject: "hi", message: "hi" });
-  assert.ok(err);
+  const r = contactSchema.safeParse({ fullName: "Pranitha", email: "test@gmail.com", phone: "123", subject: "hi", message: "hi hello" });
+  assert.equal(r.success, false);
 });
 test("rejects quantity 0", () => {
-  const err = validate("quote", { fullName: "Pranitha", email: "test@gmail.com", phone: "9876543210", productName: "Rice", quantity: "0" });
-  assert.ok(err);
+  const r = quoteSchema.safeParse({ fullName: "Pranitha", email: "test@gmail.com", phone: "9876543210", productName: "Rice", quantity: "0" });
+  assert.equal(r.success, false);
 });
 test("rejects past delivery date", () => {
-  const err = validate("quote", { fullName: "Pranitha", email: "test@gmail.com", phone: "9876543210", productName: "Rice", quantity: "10", deliveryDate: "2020-01-01" });
-  assert.ok(err);
+  const r = quoteSchema.safeParse({ fullName: "Pranitha", email: "test@gmail.com", phone: "9876543210", productName: "Rice", quantity: "10", deliveryDate: "2020-01-01" });
+  assert.equal(r.success, false);
 });
 test("rejects bad dropdown", () => {
-  const err = validate("business", { fullName: "Pranitha", email: "test@gmail.com", phone: "9876543210", message: "hi", enquiryType: "HACK" });
-  assert.ok(err);
+  const r = businessSchema.safeParse({ fullName: "Pranitha", email: "test@gmail.com", phone: "9876543210", enquiryType: "HACK", message: "hi" });
+  assert.equal(r.success, false);
 });

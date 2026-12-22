@@ -16,7 +16,7 @@ form.addEventListener('submit',async e=>{
  e.preventDefault();s.textContent="Sending...";
  const data=Object.fromEntries(new FormData(form).entries());
  try{
-  const r=await fetch('http://localhost:5000/api/forms/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+  const r=await fetch('/api/forms/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
   const txt=await r.text(); let j; try{ j=JSON.parse(txt); }catch{ s.textContent=txt; return; }
   let msg=j.message; if(typeof msg==='object') msg=msg.message||JSON.stringify(msg);
   s.textContent=msg||JSON.stringify(j); if(j.success) form.reset();
