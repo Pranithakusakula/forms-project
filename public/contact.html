@@ -18,8 +18,9 @@ form.addEventListener('submit',async e=>{
  try{
   const r=await fetch('/api/forms/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
   const txt=await r.text(); let j; try{ j=JSON.parse(txt); }catch{ s.textContent=txt; return; }
-  let msg=j.message; if(typeof msg==='object') msg=msg.message||JSON.stringify(msg);
-  s.textContent=msg||JSON.stringify(j); if(j.success) form.reset();
+  let msg=j.message || j.errors?.join(", ");
+  if(typeof msg==='object') msg=msg.message||JSON.stringify(msg);
+  s.textContent=msg||"Something went wrong. Please try again later."; if(j.success) form.reset();
  }catch{ s.textContent="Could not connect to server."; }
 });
 </script></body></html>

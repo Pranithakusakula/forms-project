@@ -27,7 +27,7 @@ form.addEventListener("submit", async (e) => {
     const data = Object.fromEntries(new FormData(form).entries());
     const res = await fetch("/api/forms/business", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
     const result = await res.json();
-    alert(result.message || result.error);
+    alert(result.message || result.errors?.join("\n") || "Something went wrong. Please try again later.");
   } catch { alert("Something went wrong. Please try again later."); }
   finally { btn.disabled = false; btn.textContent = "Send"; }
 });
