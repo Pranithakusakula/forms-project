@@ -6,15 +6,17 @@ const redis = new Redis({
 });
 
 export async function checkRateLimit(ip) {
-  const key = `ratelimit:${ip}`;
-  const count = await redis.incr(key);
-  if (count === 1) {
-    await redis.expire(key, 60);
+  try {
+    const key = `ratelimit:${ip}`;
+    const count = await redis.incr(key);
+    if (count === 1) {
+      await redis.expire(key, 60);
+    }
+    return count <= 10;
+  } catch (err) {
+    console.error("Rate limit check failed, allowing request:", err.message);
+    return true;
   }
-  if (count > 10) {
-    return false;
-  }
-  return true;
 }
 
 export default redis;
