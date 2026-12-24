@@ -1,6 +1,7 @@
-import express from "express";
+﻿import express from "express";
 import { schemas } from "../schemas/forms.js";
 import { sendEmail } from "../utils/sendEmail.js";
+import { triageLead } from "../utils/triage.js";
 import { checkRateLimit } from "../utils/ratelimit.js";
 import { saveLeadToDB, updateLeadStatus } from "../utils/db.js";
 
@@ -38,7 +39,8 @@ formsRouter.post("/:formType", async (req, res) => {
   let leadId = null;
   try { leadId = await saveLeadToDB(formType, result.data); } catch (dbErr) { console.error("DB save failed:", dbErr.message); }
   try {
-    await sendEmail(formType, result.data);
+    const triage = await triageLead(formType, result.data);
+    await sendEmail(formType, result.data, triage);
     if (leadId) await updateLeadStatus(leadId, "emailed");
     return res.json({ success: true, message: "Submitted successfully" });
   } catch (err) {
@@ -47,3 +49,4 @@ formsRouter.post("/:formType", async (req, res) => {
     return res.status(500).json({ success: false, message: "Something went wrong. Please try again later." });
   }
 });
+

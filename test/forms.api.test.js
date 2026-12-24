@@ -1,10 +1,11 @@
-import { jest, test, expect, beforeEach } from "@jest/globals";
+﻿import { jest, test, expect, beforeEach } from "@jest/globals";
 import request from "supertest";
 
 const mockSaveLead = jest.fn();
 const mockUpdateStatus = jest.fn();
 const mockSendEmail = jest.fn();
 const mockRateLimit = jest.fn();
+const mockTriage = jest.fn();
 
 jest.unstable_mockModule("../src/utils/db.js", () => ({
   saveLeadToDB: mockSaveLead,
@@ -16,6 +17,8 @@ jest.unstable_mockModule("../src/utils/sendEmail.js", () => ({
 jest.unstable_mockModule("../src/utils/ratelimit.js", () => ({
   checkRateLimit: mockRateLimit,
 }));
+
+jest.unstable_mockModule("../src/utils/triage.js", () => ({ triageLead: mockTriage }));
 
 process.env.NODE_ENV = "test";
 const { default: app } = await import("../server.js");
@@ -34,6 +37,7 @@ beforeEach(() => {
   mockSaveLead.mockResolvedValue(1);
   mockUpdateStatus.mockResolvedValue();
   mockSendEmail.mockResolvedValue();
+  mockTriage.mockResolvedValue({ category: "general", priority: "medium", spam_likelihood: 0, summary: "test", suggested_reply: "test", source: "fallback", latency_ms: 0, cost_usd: 0 });
 });
 
 test("valid submission succeeds", async () => {
