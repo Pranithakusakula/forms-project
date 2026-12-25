@@ -10,6 +10,7 @@
     .high { background: #d32f2f; } .medium { background: #f59e0b; } .low { background: #6b7280; }
     .meta { color: #555; font-size: 14px; }
     pre { white-space: pre-wrap; background: #f0f0f0; padding: 8px; }
+    .actions button { margin-right: 6px; margin-top: 8px; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -27,6 +28,17 @@
       }[c]));
     }
 
+    async function setStatus(id, status) {
+      const key = document.getElementById("key").value;
+      const res = await fetch(`/api/leads/${id}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", "x-admin-key": key },
+        body: JSON.stringify({ status }),
+      });
+      if (!res.ok) { alert("Failed: " + res.status); return; }
+      loadLeads(); // reload so new status shows
+    }
+
     async function loadLeads() {
       const key = document.getElementById("key").value;
       const msg = document.getElementById("msg");
@@ -39,11 +51,16 @@
         <div class="lead">
           <b>#${l.id} ${esc(l.full_name)}</b>
           <span class="badge ${esc(l.triage_priority || "low")}">${esc(l.triage_priority || "no triage")}</span>
-          <div class="meta">${esc(l.form_type)} | ${esc(l.email)} | ${esc(l.phone)} | status: ${esc(l.status)}</div>
+          <div class="meta">${esc(l.form_type)} | ${esc(l.email)} | ${esc(l.phone)} | status: <b>${esc(l.status)}</b></div>
           <div class="meta">category: ${esc(l.triage_category || "-")} | spam: ${l.spam_likelihood ?? "-"}</div>
           <p>${esc(l.triage_summary || "")}</p>
           <p><b>Message:</b> ${esc(l.data?.message || "")}</p>
           <details><summary>Suggested reply</summary><pre>${esc(l.suggested_reply || "")}</pre></details>
+          <div class="actions">
+            <button onclick="setStatus(${l.id}, 'contacted')">Mark contacted</button>
+            <button onclick="setStatus(${l.id}, 'closed')">Mark closed</button>
+            <button onclick="setStatus(${l.id}, 'new')">Back to new</button>
+          </div>
         </div>`).join("");
     }
   </script>
