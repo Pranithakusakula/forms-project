@@ -8,6 +8,7 @@ import { getLeads, updateLeadStatus } from "./src/utils/db.js";
 
 
 const app = express();
+app.set("trust proxy", 1);
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -70,3 +71,4 @@ if (process.env.VERCEL !== "1" && process.env.NODE_ENV !== "test") {
 }
 
 export default app;
+
