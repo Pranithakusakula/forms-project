@@ -22,7 +22,7 @@ const cases = [
     data: { fullName: 'Kiran', email: 'k@gmail.com', message: 'Hi, where is your office located? What are working hours?' } },
   { name: 'Urgent quote', formType: 'quote', expect: ['quote_request', 'high'],
     data: { fullName: 'Fatima', email: 'f@imports.ae', productName: 'Cumin Seeds', quantity: '25', unit: 'MT', destinationCountry: 'Saudi Arabia', message: 'Urgent requirement, need quotation today, shipment next week.' } },
-  { name: 'Medium quote', formType: 'quote', expect: ['quote_request', 'medium'],
+  { name: 'Boundary 1MT quote', formType: 'quote', expect: ['quote_request', 'high'],
     data: { fullName: 'David', email: 'd@foods.co.uk', productName: 'Coriander Powder', quantity: '1', unit: 'MT', destinationCountry: 'UK', message: 'Please quote 1 MT CIF London with packing details.' } },
   { name: 'Repeat buyer quote', formType: 'quote', expect: ['quote_request', 'high'],
     data: { fullName: 'Omar', email: 'o@spices.ae', productName: 'Turmeric Fingers', quantity: '40', unit: 'MT', destinationCountry: 'UAE', message: 'Repeat order like last shipment, need best price for 40 MT this month.' } },
