@@ -10,43 +10,47 @@
     .high { background: #d32f2f; } .medium { background: #f59e0b; } .low { background: #6b7280; }
     .meta { color: #555; font-size: 14px; }
     pre { white-space: pre-wrap; background: #f0f0f0; padding: 8px; }
-    .actions button { margin-right: 6px; margin-top: 8px; cursor: pointer; }
+    .actions button, .filters button { margin-right: 6px; margin-top: 8px; cursor: pointer; }
   </style>
 </head>
 <body>
   <h2>Leads</h2>
   <input type="password" id="key" placeholder="Admin key">
   <button onclick="loadLeads()">Load leads</button>
+  <div class="filters">
+    <button onclick="setFilter('all')">All</button>
+    <button onclick="setFilter('high')">High priority</button>
+    <button onclick="setFilter('new')">New</button>
+    <button onclick="setFilter('contacted')">Contacted</button>
+    <button onclick="setFilter('spam')">Spam</button>
+    <button onclick="setFilter('quote')">Quote form</button>
+  </div>
   <p id="msg"></p>
   <div id="list"></div>
 
   <script>
-    // Lead data is user input, escape before putting in HTML
+    let allLeads = [];
+    let currentFilter = "all";
+
     function esc(s) {
       return String(s ?? "").replace(/[&<>"']/g, (c) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[c]));
     }
 
-    async function setStatus(id, status) {
-      const key = document.getElementById("key").value;
-      const res = await fetch(`/api/leads/${id}/status`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json", "x-admin-key": key },
-        body: JSON.stringify({ status }),
-      });
-      if (!res.ok) { alert("Failed: " + res.status); return; }
-      loadLeads(); // reload so new status shows
+    function setFilter(f) { currentFilter = f; render(); }
+
+    function matches(l) {
+      if (currentFilter === "all") return true;
+      if (currentFilter === "high") return l.triage_priority === "high";
+      if (currentFilter === "quote") return l.form_type === "quote";
+      return l.status === currentFilter; // new / contacted / spam
     }
 
-    async function loadLeads() {
-      const key = document.getElementById("key").value;
-      const msg = document.getElementById("msg");
-      msg.textContent = "Loading...";
-      const res = await fetch("/api/leads", { headers: { "x-admin-key": key } });
-      if (!res.ok) { msg.textContent = "Error: " + res.status; return; }
-      const { leads } = await res.json();
-      msg.textContent = leads.length + " leads, high priority first";
+    function render() {
+      const leads = allLeads.filter(matches);
+      document.getElementById("msg").textContent =
+        leads.length + " of " + allLeads.length + " leads (" + currentFilter + ")";
       document.getElementById("list").innerHTML = leads.map((l) => `
         <div class="lead">
           <b>#${l.id} ${esc(l.full_name)}</b>
@@ -62,6 +66,28 @@
             <button onclick="setStatus(${l.id}, 'new')">Back to new</button>
           </div>
         </div>`).join("");
+    }
+
+    async function setStatus(id, status) {
+      const key = document.getElementById("key").value;
+      const res = await fetch(`/api/leads/${id}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", "x-admin-key": key },
+        body: JSON.stringify({ status }),
+      });
+      if (!res.ok) { alert("Failed: " + res.status); return; }
+      loadLeads();
+    }
+
+    async function loadLeads() {
+      const key = document.getElementById("key").value;
+      const msg = document.getElementById("msg");
+      msg.textContent = "Loading...";
+      const res = await fetch("/api/leads", { headers: { "x-admin-key": key } });
+      if (!res.ok) { msg.textContent = "Error: " + res.status; return; }
+      const data = await res.json();
+      allLeads = data.leads;
+      render();
     }
   </script>
 </body>
