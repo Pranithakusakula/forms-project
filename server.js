@@ -1,13 +1,11 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
-import dotenv from "dotenv";
 import path from "path";
 import { fileURLToPath } from "url";
 import { formsRouter } from "./src/routes/forms.js";
 import { getLeads, updateLeadStatus } from "./src/utils/db.js";
 
-dotenv.config();
 
 const app = express();
 const __filename = fileURLToPath(import.meta.url);
