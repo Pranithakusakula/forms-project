@@ -43,6 +43,13 @@ formsRouter.post("/:formType", async (req, res) => {
     if (leadId) {
       try { await saveLeadTriage(leadId, triage); } catch (triageErr) { console.error("Triage save failed:", triageErr.message); }
     }
+    // Spam protection: save lead, but don't send email notification
+    const isSpam = triage && (triage.category === "spam" || Number(triage.spam_likelihood) >= 0.8);
+    if (isSpam) {
+      if (leadId) await updateLeadStatus(leadId, "spam");
+      console.log(`Lead ${leadId} marked spam, email skipped`);
+      return res.json({ success: true, message: "Submitted successfully" });
+    }
     await sendEmail(formType, result.data, triage);
     if (leadId) await updateLeadStatus(leadId, "emailed");
     return res.json({ success: true, message: "Submitted successfully" });
