@@ -3,6 +3,7 @@ import request from "supertest";
 
 const mockSaveLead = jest.fn();
 const mockUpdateStatus = jest.fn();
+const mockSaveTriage = jest.fn();
 const mockSendEmail = jest.fn();
 const mockRateLimit = jest.fn();
 const mockTriage = jest.fn();
@@ -10,6 +11,7 @@ const mockTriage = jest.fn();
 jest.unstable_mockModule("../src/utils/db.js", () => ({
   saveLeadToDB: mockSaveLead,
   updateLeadStatus: mockUpdateStatus,
+  saveLeadTriage: mockSaveTriage,
 }));
 jest.unstable_mockModule("../src/utils/sendEmail.js", () => ({
   sendEmail: mockSendEmail,
@@ -36,6 +38,7 @@ beforeEach(() => {
   mockRateLimit.mockResolvedValue(true);
   mockSaveLead.mockResolvedValue(1);
   mockUpdateStatus.mockResolvedValue();
+  mockSaveTriage.mockResolvedValue();
   mockSendEmail.mockResolvedValue();
   mockTriage.mockResolvedValue({ category: "general", priority: "medium", spam_likelihood: 0, summary: "test", suggested_reply: "test", source: "fallback", latency_ms: 0, cost_usd: 0 });
 });
@@ -45,6 +48,7 @@ test("valid submission succeeds", async () => {
   expect(res.status).toBe(200);
   expect(res.body.success).toBe(true);
   expect(mockSaveLead).toHaveBeenCalled();
+  expect(mockSaveTriage).toHaveBeenCalledWith(1, expect.objectContaining({ category: "general", priority: "medium" }));
   expect(mockSendEmail).toHaveBeenCalled();
 });
 
@@ -64,6 +68,7 @@ test("honeypot silently accepted, nothing saved or emailed", async () => {
   const res = await request(app).post("/api/forms/business").send({ ...valid, website: "http://spam.com" });
   expect(res.status).toBe(200);
   expect(mockSaveLead).not.toHaveBeenCalled();
+  expect(mockSaveTriage).not.toHaveBeenCalled();
   expect(mockSendEmail).not.toHaveBeenCalled();
 });
 

@@ -27,3 +27,23 @@ export async function saveLeadToDB(formType, data) {
 export async function updateLeadStatus(id, status) {
   await pool.query("UPDATE leads SET status = $1 WHERE id = $2", [status, id]);
 }
+
+export async function saveLeadTriage(id, triage) {
+  await pool.query(
+    `UPDATE leads
+     SET triage_category = $1,
+         triage_priority = $2,
+         spam_likelihood = $3,
+         triage_summary = $4,
+         suggested_reply = $5
+     WHERE id = $6`,
+    [
+      triage.category,
+      triage.priority,
+      triage.spam_likelihood,
+      triage.summary,
+      triage.suggested_reply,
+      id,
+    ]
+  );
+}
