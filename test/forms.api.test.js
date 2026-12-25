@@ -12,6 +12,7 @@ jest.unstable_mockModule("../src/utils/db.js", () => ({
   saveLeadToDB: mockSaveLead,
   updateLeadStatus: mockUpdateStatus,
   saveLeadTriage: mockSaveTriage,
+  getLeads: jest.fn(async () => []),
 }));
 jest.unstable_mockModule("../src/utils/sendEmail.js", () => ({
   sendEmail: mockSendEmail,
