@@ -1,5 +1,7 @@
 # Forms Project
 
+[![CI](https://github.com/Pranithakusakula/forms-project/actions/workflows/ci.yml/badge.svg)](https://github.com/Pranithakusakula/forms-project/actions/workflows/ci.yml)
+
 Three forms (business, contact, quote) for a trading company website. When someone submits, it saves to DB and sends an email to the team. I also added AI triage so the team knows which lead is important first.
 
 Live: https://forms-project-theta.vercel.app
@@ -38,38 +40,3 @@ Node, Express, Zod, Postgres (pg), Nodemailer, Upstash Redis, Gemini API, Jest f
 API is POST /api/forms/:formType (business, contact or quote)
 
 ## Run locally
-
-```
-npm install
-```
-
-Create .env with DATABASE_URL, GEMINI_API_KEY, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, RECEIVER_EMAIL, UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN
-
-```
-node server.js
-```
-
-Open http://localhost:5000
-
-Without GEMINI_API_KEY also it works, just triage will use default values.
-
-## Tests
-
-```
-npm test
-```
-
-13 tests. DB, email, redis and Gemini are mocked so no need internet/secrets to run tests.
-
-## Security stuff
-
-Honeypot, rate limit, only allowed fields accepted, parameterized queries, secrets only in .env
-## Triage eval
-
-scripts/eval-triage.js has 20 labelled sample enquiries. Run: node scripts/eval-triage.js
-
-Latest result: category 20/20, priority 17/20. The 3 priority misses were borderline cases marked one level higher than expected (1 MT quote as high, packaging question and small reseller as medium), so no important lead was marked low.
-
-Average cost was about $0.000063 per enquiry and typical latency about 0.9 seconds. Earlier run hit Gemini 429 rate limit on last cases; fallback general/medium was used, so leads were still saved and emailed.
-
-Limitations: priority boundaries like medium vs high for 1 MT are subjective, free-tier Gemini can rate limit under burst, and eval samples are written by me, not real customer data.
