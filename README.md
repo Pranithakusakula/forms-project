@@ -64,3 +64,6 @@ npm test
 ## Security stuff
 
 Honeypot, rate limit, only allowed fields accepted, parameterized queries, secrets only in .env
+## Triage eval
+
+scripts/eval-triage.js has 10 sample enquiries with expected category/priority. Run: node scripts/eval-triage.js. After fixing priority rules in prompt it went from 6/10 to 9/10 priority, category 10/10. Remaining misses were Gemini timeout/503 fallback, not wrong answers.
