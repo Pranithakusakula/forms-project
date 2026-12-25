@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Leads Admin</title>
+  <style>
+    body { font-family: sans-serif; margin: 20px; background: #f6f6f6; }
+    .lead { background: white; padding: 14px; margin: 10px 0; border-radius: 8px; }
+    .badge { padding: 2px 8px; border-radius: 10px; color: white; font-size: 12px; }
+    .high { background: #d32f2f; } .medium { background: #f59e0b; } .low { background: #6b7280; }
+    .meta { color: #555; font-size: 14px; }
+    pre { white-space: pre-wrap; background: #f0f0f0; padding: 8px; }
+  </style>
+</head>
+<body>
+  <h2>Leads</h2>
+  <input type="password" id="key" placeholder="Admin key">
+  <button onclick="loadLeads()">Load leads</button>
+  <p id="msg"></p>
+  <div id="list"></div>
+
+  <script>
+    // Lead data is user input, escape before putting in HTML
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    async function loadLeads() {
+      const key = document.getElementById("key").value;
+      const msg = document.getElementById("msg");
+      msg.textContent = "Loading...";
+      const res = await fetch("/api/leads", { headers: { "x-admin-key": key } });
+      if (!res.ok) { msg.textContent = "Error: " + res.status; return; }
+      const { leads } = await res.json();
+      msg.textContent = leads.length + " leads, high priority first";
+      document.getElementById("list").innerHTML = leads.map((l) => `
+        <div class="lead">
+          <b>#${l.id} ${esc(l.full_name)}</b>
+          <span class="badge ${esc(l.triage_priority || "low")}">${esc(l.triage_priority || "no triage")}</span>
+          <div class="meta">${esc(l.form_type)} | ${esc(l.email)} | ${esc(l.phone)} | status: ${esc(l.status)}</div>
+          <div class="meta">category: ${esc(l.triage_category || "-")} | spam: ${l.spam_likelihood ?? "-"}</div>
+          <p>${esc(l.triage_summary || "")}</p>
+          <p><b>Message:</b> ${esc(l.data?.message || "")}</p>
+          <details><summary>Suggested reply</summary><pre>${esc(l.suggested_reply || "")}</pre></details>
+        </div>`).join("");
+    }
+  </script>
+</body>
+</html>

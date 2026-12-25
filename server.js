@@ -5,6 +5,7 @@ import dotenv from "dotenv";
 import path from "path";
 import { fileURLToPath } from "url";
 import { formsRouter } from "./src/routes/forms.js";
+import { getLeads } from "./src/utils/db.js";
 
 dotenv.config();
 
@@ -21,6 +22,23 @@ app.use("/api/forms", formsRouter);
 
 app.get("/api/health", (req, res) => {
   res.json({ ok: true, message: "Server running" });
+});
+
+// Admin only: list leads, high priority first
+app.get("/api/leads", async (req, res) => {
+  if (!process.env.ADMIN_KEY) {
+    return res.status(503).json({ error: "ADMIN_KEY not set" });
+  }
+  if (req.headers["x-admin-key"] !== process.env.ADMIN_KEY) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+  try {
+    const leads = await getLeads();
+    res.json({ leads });
+  } catch (err) {
+    console.error("getLeads failed:", err.message);
+    res.status(500).json({ error: "Failed to load leads" });
+  }
 });
 
 // Only listen locally. On Vercel, Vercel will import app.

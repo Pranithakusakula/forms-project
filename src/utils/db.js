@@ -47,3 +47,21 @@ export async function saveLeadTriage(id, triage) {
     ]
   );
 }
+
+export async function getLeads() {
+  const result = await pool.query(`
+    SELECT id, form_type, full_name, email, phone, status,
+           triage_category, triage_priority, spam_likelihood,
+           triage_summary, suggested_reply, data
+    FROM leads
+    ORDER BY CASE triage_priority
+               WHEN 'high' THEN 0
+               WHEN 'medium' THEN 1
+               WHEN 'low' THEN 2
+               ELSE 3
+             END,
+             id DESC
+    LIMIT 100
+  `);
+  return result.rows;
+}
