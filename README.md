@@ -46,7 +46,7 @@ API is POST /api/forms/:formType (business, contact or quote)
 npm install
 ```
 
-Create .env with DATABASE_URL, GEMINI_API_KEY, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, RECEIVER_EMAIL, UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN
+Copy .env.example to .env and fill your values: cp .env.example .env
 
 ```
 node server.js
@@ -76,3 +76,4 @@ Latest result: category 20/20, priority 17/20. The 3 priority misses were border
 Average cost was about $0.000063 per enquiry and typical latency about 0.9 seconds. Earlier run hit Gemini 429 rate limit on last cases; fallback general/medium was used, so leads were still saved and emailed.
 
 Limitations: priority boundaries like medium vs high for 1 MT are subjective, free-tier Gemini can rate limit under burst, and eval samples are written by me, not real customer data.
+
