@@ -66,6 +66,10 @@ npm test
 Honeypot, rate limit, only allowed fields accepted, parameterized queries, secrets only in .env
 ## Triage eval
 
-scripts/eval-triage.js has 10 sample enquiries with expected category/priority. Run: node scripts/eval-triage.js. After fixing priority rules in prompt it went from 6/10 to 9/10 priority, category 10/10. Remaining misses were Gemini timeout/503 fallback, not wrong answers.
+scripts/eval-triage.js has 20 labelled sample enquiries. Run: node scripts/eval-triage.js
 
-Admin page: /admin.html, needs ADMIN_KEY in .env, shows leads high priority first.
+Latest result: category 20/20, priority 17/20. The 3 priority misses were borderline cases marked one level higher than expected (1 MT quote as high, packaging question and small reseller as medium), so no important lead was marked low.
+
+Average cost was about $0.000063 per enquiry and typical latency about 0.9 seconds. Earlier run hit Gemini 429 rate limit on last cases; fallback general/medium was used, so leads were still saved and emailed.
+
+Limitations: priority boundaries like medium vs high for 1 MT are subjective, free-tier Gemini can rate limit under burst, and eval samples are written by me, not real customer data.
